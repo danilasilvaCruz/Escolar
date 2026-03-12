@@ -1,0 +1,5 @@
+{
+  "name": "SchoolConnect",
+  "description": "Plataforma educacional completa para professores, pais e alunos, com relatórios diários, feed de atividades, gestão de notas e calendário escolar.",
+  "requestFramePermissions": []
+}
