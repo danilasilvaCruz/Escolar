@@ -46,7 +46,9 @@ import {
   Edit3,
   Trash2,
   Save,
-  Check
+  Check,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Screen, UserRole, Student, Activity } from './types';
@@ -135,6 +137,35 @@ const Header = ({ title, subtitle, onBack, rightElement }: { title: string, subt
 
 const LoginScreen = ({ onLogin }: { onLogin: (role: UserRole) => void }) => {
   const [role, setRole] = useState<UserRole>('teacher');
+  const [showPassword, setShowPassword] = useState(false);
+  const [emailCpf, setEmailCpf] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [showSuccess, setShowSuccess] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newErrors: { email?: string; password?: string } = {};
+
+    const emailCpfRegex = /(^[^\s@]+@[^\s@]+\.[^\s@]+$)|(^\d{11}$)/;
+    if (!emailCpfRegex.test(emailCpf)) {
+      newErrors.email = 'Digite um e-mail válido ou um CPF somente os números.';
+    }
+
+    if (password.length < 6) {
+      newErrors.password = 'A senha deve ter pelo menos 6 caracteres.';
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      setShowSuccess(true);
+      setTimeout(() => {
+        setShowSuccess(false);
+        onLogin(role);
+      }, 1500);
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
@@ -165,27 +196,52 @@ const LoginScreen = ({ onLogin }: { onLogin: (role: UserRole) => void }) => {
                 Pais
               </button>
             </div>
-            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onLogin(role); }}>
+            <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1">E-mail ou CPF</label>
                 <input 
                   type="text" 
                   placeholder="exemplo@escola.com" 
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
+                  value={emailCpf}
+                  onChange={(e) => setEmailCpf(e.target.value)}
+                  className={`w-full p-3 bg-slate-50 dark:bg-slate-800 border ${errors.email ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'} rounded-xl focus:ring-2 focus:ring-blue-500 outline-none`}
                 />
+                {errors.email && <small className="text-red-500 text-[10px] mt-1 block font-medium">{errors.email}</small>}
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Senha</label>
-                <input 
-                  type="password" 
-                  placeholder="••••••••" 
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className={`w-full p-3 bg-slate-50 dark:bg-slate-800 border ${errors.password ? 'border-red-500' : 'border-slate-200 dark:border-slate-700'} rounded-xl focus:ring-2 focus:ring-blue-500 outline-none`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+                {errors.password && <small className="text-red-500 text-[10px] mt-1 block font-medium">{errors.password}</small>}
+              </div>
+              <div className="flex justify-end">
+                <a href="#" className="text-xs text-blue-600 hover:underline font-medium">
+                  Receber link de acesso por e-mail
+                </a>
               </div>
               <button className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95">
                 Acessar Portal
               </button>
             </form>
+            {showSuccess && (
+              <div className="mt-4 p-3 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-100 dark:border-emerald-800 rounded-xl text-emerald-600 text-center text-sm font-bold animate-in fade-in slide-in-from-top-2">
+                Login realizado com sucesso!
+              </div>
+            )}
           </div>
         </div>
       </main>
