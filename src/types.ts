@@ -1,38 +1,66 @@
+export type Screen =
+  | 'inicio'
+  | 'producao'
+  | 'editar_produto'
+  | 'clientes'
+  | 'pedidos'
+  | 'detalhes_pedido'
+  | 'separacao'
+  | 'entregas'
+  | 'configuracoes';
 
-export type UserRole = 'teacher' | 'parent' | 'student';
+export type DesignAlternative = 'A' | 'B' | 'C';
 
-export interface Student {
+export interface Product {
   id: string;
   name: string;
-  avatar: string;
-  room?: string;
-  grade?: string;
-  status?: 'present' | 'absent' | 'late';
+  unit: 'unidade' | 'maço' | 'quilo' | 'dúzia' | 'caixa' | 'outro';
+  price: number;
+  availableQty: number;
+  image: string;
+  videoUrl?: string;
+  note?: string;
+  available: boolean;
 }
 
-export interface Activity {
+export interface Client {
   id: string;
-  type: 'feeding' | 'sleep' | 'bathroom' | 'photo' | 'note' | 'attendance';
-  title: string;
-  time: string;
-  description?: string;
-  value?: any;
-  images?: string[];
+  name: string;
+  phone: string;
+  address: string;
+  refPoint?: string;
+  receivesWeeklyList: boolean;
 }
 
-export type Screen = 
-  | 'login' 
-  | 'profile_selection' 
-  | 'teacher_dashboard' 
-  | 'parent_feed' 
-  | 'student_timeline' 
-  | 'daily_report' 
-  | 'new_assessment' 
-  | 'grade_entry' 
-  | 'lesson_plan' 
-  | 'attendance' 
-  | 'student_portal' 
-  | 'grades_absences' 
-  | 'justify_absence' 
-  | 'calendar' 
-  | 'profile';
+export interface OrderItem {
+  productId: string;
+  productName: string;
+  qty: number;
+  price: number;
+  unit: string;
+}
+
+export interface Order {
+  id: string;
+  clientId: string;
+  clientName: string;
+  items: OrderItem[];
+  totalValue: number;
+  status: 'pago' | 'aguardando' | 'entregue' | 'cancelado';
+  time: string;
+  date: string;
+  paymentProofUrl?: string;
+  separated: boolean;
+  address: string;
+  refPoint?: string;
+}
+
+export interface AppSettings {
+  broadcastTime: string;
+  orderDeadline: string;
+  pixKey: string;
+  routeStartAddress: string;
+  defaultMessage: string;
+  paymentTimeout: string;
+  supportPhone: string;
+}
